@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#231129" />
+  <title>2027 Romantic Calendar</title>
+  <link id="pwa-manifest" rel="manifest" />
+  <style>
+    :root {
+      --bg-dark: #160b1c;
+      --bg-card: #231129;
+      --bg-cell: #2d1635;
+      --accent-gold: #f5b971;
+      --accent-rose: #ff6b8b;
+      --accent-plum: #9d4edd;
+      --text-main: #fff8f5;
+      --text-muted: #d6bfd8;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, var(--bg-dark), #2b102f 55%, #190c22);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app-container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .app-icon-frame {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--accent-rose);
+      background: #1d0d24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .app-icon-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand h1 {
+      font-size: 1.3rem;
+      color: var(--accent-gold);
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, .file-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+
+    button:hover, .file-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.active-lock {
+      background: rgba(245, 185, 113, 0.22);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    button.audio-btn {
+      background: rgba(255, 107, 139, 0.2);
+      border-color: var(--accent-rose);
+      font-weight: 600;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .month-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .month-tab {
+      justify-content: center;
+      padding: 8px 6px;
+      font-size: 0.82rem;
+    }
+
+    .month-tab.current {
+      background: linear-gradient(135deg, var(--accent-rose), var(--accent-plum));
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .photo-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #1b0d22;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-placeholder {
+      text-align: center;
+      padding: 20px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(245, 185, 113, 0.16);
+      color: var(--accent-gold);
+      margin-bottom: 10px;
+    }
+
+    .media-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .song-status {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .birthday-banner {
+      background: linear-gradient(120deg, rgba(255, 107, 139, 0.25), rgba(245, 185, 113, 0.22));
+      border: 1px solid rgba(255, 107, 139, 0.5);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .birthday-banner h3 {
+      color: var(--accent-gold);
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .birthday-banner p {
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .calendar-header h2 {
+      font-size: 1.25rem;
+      color: var(--accent-gold);
+    }
+
+    .weekdays, .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .weekday {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 6px 0;
+    }
+
+    .day-cell {
+      min-height: 74px;
+      background: var(--bg-cell);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      user-select: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .day-cell:hover {
+      border-color: var(--accent-gold);
+    }
+
+    .day-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .day-number {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .tag {
+      font-size: 0.68rem;
+      line-height: 1.2;
+      padding: 2px 5px;
+      border-radius: 6px;
+      margin-top: 3px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tag-poya {
+      background: rgba(245, 185, 113, 0.22);
+      color: #ffd59e;
+    }
+
+    .tag-holiday {
+      background: rgba(157, 78, 221, 0.28);
+      color: #e4c1ff;
+    }
+
+    .tag-birthday {
+      background: rgba(255, 107, 139, 0.32);
+      color: #ffc2d1;
+    }
+
+    .tag-custom {
+      background: rgba(82, 183, 136, 0.28);
+      color: #b7e4c7;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .modal h3 {
+      margin-bottom: 12px;
+      color: var(--accent-gold);
+    }
+
+    .modal label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .modal input, .modal textarea {
+      width: 100%;
+      background: var(--bg-cell);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      font-family: inherit;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="brand">
+        <div class="app-icon-frame" id="app-icon-frame">
+          <svg id="default-icon-svg" width="44" height="44" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="iconGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ff6b8b" />
+                <stop offset="100%" stop-color="#f5b971" />
+              </linearGradient>
+            </defs>
+            <rect x="6" y="10" width="52" height="48" rx="14" fill="url(#iconGrad)" />
+            <rect x="12" y="20" width="40" height="32" rx="8" fill="#1d0d24" />
+            <path d="M32 45 C32 45 20 37.5 20 30.5 C20 27 22.8 24.5 26 24.5 C28.3 24.5 30.5 25.8 32 28 C33.5 25.8 35.7 24.5 38 24.5 C41.2 24.5 44 27 44 30.5 C44 37.5 32 45 32 45 Z" fill="#ff6b8b" />
+          </svg>
+        </div>
+        <div>
+          <h1>2027 Romantic Calendar</h1>
+          <p>Double-tap any date to mark or edit a special day</p>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <label class="file-btn" for="app-icon-input" title="Set App Icon from Photo">
+          ✨ Set App Icon
+        </label>
+        <input id="app-icon-input" type="file" accept="image/*" />
+
+        <button id="toggle-audio-btn" class="audio-btn" type="button" title="Stop or Play Song">
+          🔊 Song: Playing
+        </button>
+        <button id="export-data-btn" type="button" title="Backup Special Days & Locks">
+          💾 Backup
+        </button>
+        <label class="file-btn" for="import-data-input" title="Restore Backup">
+          📂 Restore
+        </label>
+        <input id="import-data-input" type="file" accept="application/json" />
+        <button id="install-pwa-btn" type="button" style="display:none;">
+          📲 Install on Android
+        </button>
+      </div>
+    </header>
+
+    <nav class="month-bar" id="month-bar"></nav>
+
+    <div class="main-grid">
+      <section class="panel">
+        <span class="badge" id="lock-status-badge">Unlocked</span>
+        <div class="photo-box" id="photo-box">
+          <div class="photo-placeholder" id="photo-placeholder">
+            No photo set for this month yet.<br />Choose a photo below to save it.
+          </div>
+        </div>
+
+        <div class="media-actions">
+          <label class="file-btn" for="photo-input">
+            🖼️ Choose Photo
+          </label>
+          <input id="photo-input" type="file" accept="image/*" />
+
+          <button id="lock-photo-btn" type="button">
+            🔓 Lock Photo
+          </button>
+
+          <label class="file-btn" for="song-input">
+            🎵 Choose Song
+          </label>
+          <input id="song-input" type="file" accept="audio/*" />
+
+          <button id="clear-song-btn" type="button">
+            🗑️ Remove Song
+          </button>
+        </div>
+
+        <div class="song-status" id="song-status">
+          Song: None selected for this month (stays saved until changed).
+        </div>
+        <audio id="month-audio" loop></audio>
+      </section>
+
+      <section class="panel">
+        <div id="july-wish-container"></div>
+
+        <div class="calendar-header">
+          <h2 id="month-title">January 2027</h2>
+          <div style="display:flex; gap:6px;">
+            <button id="prev-month-btn" type="button">◀</button>
+            <button id="next-month-btn" type="button">▶</button>
+          </div>
+        </div>
+
+        <div class="weekdays">
+          <div class="weekday">SUN</div>
+          <div class="weekday">MON</div>
+          <div class="weekday">TUE</div>
+          <div class="weekday">WED</div>
+          <div class="weekday">THU</div>
+          <div class="weekday">FRI</div>
+          <div class="weekday">SAT</div>
+        </div>
+
+        <div class="days-grid" id="days-grid"></div>
+
+        <div class="legend">
+          <span class="tag tag-poya">Poya Day</span>
+          <span class="tag tag-holiday">Public / Bank / Mercantile</span>
+          <span class="tag tag-birthday">July 6 Birthday</span>
+          <span class="tag tag-custom">Special Day (Double-tap)</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="special-modal">
+    <div class="modal">
+      <h3 id="modal-date-title">Special Day</h3>
+      <label for="special-title-input">Title / Occasion</label>
+      <input id="special-title-input" type="text" placeholder="e.g., First Date, Anniversary" />
+
+      <label for="special-note-input">Personal Note</label>
+      <textarea id="special-note-input" rows="3" placeholder="Write a sweet memory or note..."></textarea>
+
+      <div class="modal-actions">
+        <button id="delete-special-btn" type="button">Remove Mark</button>
+        <button id="cancel-special-btn" type="button">Cancel</button>
+        <button id="save-special-btn" class="audio-btn" type="button">Save Day</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MONTHS = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+
+    const FIXED_EVENTS = {
+      "2027-01-15": { type: "holiday", label: "Thai Pongal" },
+      "2027-01-22": { type: "poya", label: "Duruthu Poya" },
+      "2027-02-04": { type: "holiday", label: "Independence Day" },
+      "2027-02-20": { type: "poya", label: "Navam Poya" },
+      "2027-03-06": { type: "holiday", label: "Mahasivarathri" },
+      "2027-03-10": { type: "holiday", label: "Eid-Ul-Fitr" },
+      "2027-03-22": { type: "poya", label: "Medin Poya" },
+      "2027-03-26": { type: "holiday", label: "Good Friday" },
+      "2027-04-13": { type: "holiday", label: "Day Before S&T New Year" },
+      "2027-04-14": { type: "holiday", label: "Sinhala & Tamil New Year" },
+      "2027-04-20": { type: "poya", label: "Bak Poya" },
+      "2027-05-01": { type: "holiday", label: "May Day" },
+      "2027-05-17": { type: "holiday", label: "Eid-Ul-Alha" },
+      "2027-05-19": { type: "poya", label: "Vesak Poya" },
+      "2027-05-20": { type: "holiday", label: "Day After Vesak Poya" },
+      "2027-06-18": { type: "poya", label: "Poson Poya" },
+      "2027-07-06": { type: "birthday", label: "Happy Birthday My Love!" },
+      "2027-07-18": { type: "poya", label: "Esala Poya" },
+      "2027-08-15": { type: "holiday", label: "Milad-Un-Nabi" },
+      "2027-08-16": { type: "poya", label: "Nikini Poya" },
+      "2027-09-15": { type: "poya", label: "Binara Poya" },
+      "2027-10-15": { type: "poya", label: "Vap Poya" },
+      "2027-10-28": { type: "holiday", label: "Deepavali" },
+      "2027-11-13": { type: "poya", label: "Ill Poya" },
+      "2027-12-13": { type: "poya", label: "Unduwap Poya" },
+      "2027-12-25": { type: "holiday", label: "Christmas Day" }
+    };
+
+    const STORAGE_KEYS = {
+      locks: "cal2027_photo_locks_v1",
+      customDays: "cal2027_custom_days_v1",
+      muted: "cal2027_song_muted_v1"
+    };
+
+    const ICON_KEY = "app_icon_2027";
+
+    let currentMonth = 0;
+    let activePhotoUrl = null;
+    let activeSongUrl = null;
+    let activeIconUrl = null;
+    let activeManifestUrl = null;
+    let editingDateKey = null;
+    let deferredInstallPrompt = null;
+
+    const photoLocks = JSON.parse(localStorage.getItem(STORAGE_KEYS.locks) || "{}");
+    const customDays = JSON.parse(localStorage.getItem(STORAGE_KEYS.customDays) || "{}");
+    let songMuted = localStorage.getItem(STORAGE_KEYS.muted) === "true";
+
+    function openMediaDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open("Calendar2027MediaDB", 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("media")) {
+            db.createObjectStore("media", { keyPath: "key" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveBinaryMedia(key, file) {
+      const buffer = await file.arrayBuffer();
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("media", "readwrite");
+        tx.objectStore("media").put({
+          key,
+          buffer,
+          mimeType: file.type || "application/octet-stream",
+          name: file.name || key,
+          updatedAt: Date.now()
+        });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getBinaryMedia(key) {
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("media", "readonly");
+        const req = tx.objectStore("media").get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteBinaryMedia(key) {
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("media", "readwrite");
+        tx.objectStore("media").delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(req.error);
+      });
+    }
+
+    function applyManifestWithIcon(iconHref) {
+      if (activeManifestUrl) {
+        URL.revokeObjectURL(activeManifestUrl);
+      }
+      const manifest = {
+        name: "2027 Romantic Calendar",
+        short_name: "2027 Calendar",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#160b1c",
+        theme_color: "#231129",
+        icons: [
+          { src: iconHref, sizes: "192x192", type: "image/png" },
+          { src: iconHref, sizes: "512x512", type: "image/png" }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+      activeManifestUrl = URL.createObjectURL(blob);
+      document.getElementById("pwa-manifest").href = activeManifestUrl;
+    }
+
+    async function loadAppIcon() {
+      const frame = document.getElementById("app-icon-frame");
+      if (activeIconUrl) {
+        URL.revokeObjectURL(activeIconUrl);
+        activeIconUrl = null;
+      }
+
+      const iconRecord = await getBinaryMedia(ICON_KEY);
+      if (iconRecord && iconRecord.buffer) {
+        const blob = new Blob([iconRecord.buffer], { type: iconRecord.mimeType || "image/png" });
+        activeIconUrl = URL.createObjectURL(blob);
+        frame.innerHTML = `<img src="${activeIconUrl}" alt="2027 Calendar App Icon" />`;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === "string") {
+            applyManifestWithIcon(reader.result);
+          }
+        };
+        reader.readAsDataURL(blob);
+      } else {
+        const svgEl = document.getElementById("default-icon-svg");
+        const svgData = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgEl.outerHTML);
+        applyManifestWithIcon(svgData);
+      }
+    }
+
+    document.getElementById("app-icon-input").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      await saveBinaryMedia(ICON_KEY, file);
+      await loadAppIcon();
+      e.target.value = "";
+    });
+
+    function formatDateKey(year, monthIndex, day) {
+      const m = String(monthIndex + 1).padStart(2, "0");
+      const d = String(day).padStart(2, "0");
+      return `${year}-${m}-${d}`;
+    }
+
+    function renderMonthBar() {
+      const bar = document.getElementById("month-bar");
+      bar.innerHTML = "";
+      MONTHS.forEach((name, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `month-tab ${idx === currentMonth ? "current" : ""}`;
+        btn.textContent = name.slice(0, 3);
+        btn.addEventListener("click", () => selectMonth(idx));
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderJulyWish() {
+      const container = document.getElementById("july-wish-container");
+      if (currentMonth === 6) {
+        container.innerHTML = `
+          <div class="birthday-banner">
+            <h3>🎂 July 6 — Happy Birthday, My Love!</h3>
+            <p>Wishing the happiest birthday to the girl who brightens every single day of my life. May 2027 bring you endless smiles, peace, and everything your heart wishes for.</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = "";
+      }
+    }
+
+    function renderCalendar() {
+      renderMonthBar();
+      renderJulyWish();
+
+      const year = 2027;
+      const firstDayOfMonth = new Date(year, currentMonth, 1).getDay();
+      const daysInMonth = new Date(year, currentMonth + 1, 0).getDate();
+
+      document.getElementById("month-title").textContent = `${MONTHS[currentMonth]} ${year}`;
+      const grid = document.getElementById("days-grid");
+      grid.innerHTML = "";
+
+      for (let i = 0; i < firstDayOfMonth; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day-cell empty";
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateKey = formatDateKey(year, currentMonth, day);
+        const cell = document.createElement("div");
+        cell.className = "day-cell";
+
+        const numEl = document.createElement("div");
+        numEl.className = "day-number";
+        numEl.textContent = day;
+        cell.appendChild(numEl);
+
+        const tagsWrap = document.createElement("div");
+
+        const fixed = FIXED_EVENTS[dateKey];
+        if (fixed) {
+          const tag = document.createElement("div");
+          tag.className = `tag tag-${fixed.type}`;
+          tag.textContent = fixed.label;
+          tagsWrap.appendChild(tag);
+        }
+
+        const custom = customDays[dateKey];
+        if (custom && custom.title) {
+          const cTag = document.createElement("div");
+          cTag.className = "tag tag-custom";
+          cTag.textContent = `★ ${custom.title}`;
+          tagsWrap.appendChild(cTag);
+        }
+
+        cell.appendChild(tagsWrap);
+
+        let lastTap = 0;
+        cell.addEventListener("click", () => {
+          const now = Date.now();
+          if (now - lastTap < 350) {
+            openSpecialModal(dateKey);
+          }
+          lastTap = now;
+        });
+        cell.addEventListener("dblclick", (e) => {
+          e.preventDefault();
+          openSpecialModal(dateKey);
+        });
+
+        grid.appendChild(cell);
+      }
+    }
+
+    async function loadMonthMedia() {
+      const photoKey = `photo_2027_${currentMonth}`;
+      const songKey = `song_2027_${currentMonth}`;
+      const isLocked = !!photoLocks[currentMonth];
+
+      const lockBtn = document.getElementById("lock-photo-btn");
+      const badge = document.getElementById("lock-status-badge");
+      lockBtn.textContent = isLocked ? "🔒 Locked for Month" : "🔓 Lock Photo";
+      lockBtn.classList.toggle("active-lock", isLocked);
+      badge.textContent = isLocked ? "Photo Locked & Saved" : "Photo Unlocked";
+
+      if (activePhotoUrl) {
+        URL.revokeObjectURL(activePhotoUrl);
+        activePhotoUrl = null;
+      }
+
+      const photoBox = document.getElementById("photo-box");
+      const photoRecord = await getBinaryMedia(photoKey);
+      if (photoRecord && photoRecord.buffer) {
+        const blob = new Blob([photoRecord.buffer], { type: photoRecord.mimeType });
+        activePhotoUrl = URL.createObjectURL(blob);
+        photoBox.innerHTML = `<img src="${activePhotoUrl}" alt="${MONTHS[currentMonth]} 2027 photo" />`;
+      } else {
+        photoBox.innerHTML = `
+          <div class="photo-placeholder">
+            No photo set for ${MONTHS[currentMonth]} yet.<br />Choose a photo below to save it.
+          </div>
+        `;
+      }
+
+      const audioEl = document.getElementById("month-audio");
+      const songStatus = document.getElementById("song-status");
+
+      if (activeSongUrl) {
+        URL.revokeObjectURL(activeSongUrl);
+        activeSongUrl = null;
+      }
+
+      const songRecord = await getBinaryMedia(songKey);
+      if (songRecord && songRecord.buffer) {
+        const blob = new Blob([songRecord.buffer], { type: songRecord.mimeType });
+        activeSongUrl = URL.createObjectURL(blob);
+        audioEl.src = activeSongUrl;
+        audioEl.muted = songMuted;
+        songStatus.textContent = `Song: "${songRecord.name}" (Saved in device until changed)`;
+        updateAudioButton();
+        tryPlayAudio();
+      } else {
+        audioEl.removeAttribute("src");
+        audioEl.load();
+        songStatus.textContent = `Song: None selected for ${MONTHS[currentMonth]} (stays saved until changed).`;
+        updateAudioButton();
+      }
+    }
+
+    function updateAudioButton() {
+      const btn = document.getElementById("toggle-audio-btn");
+      const audioEl = document.getElementById("month-audio");
+      if (!audioEl.src) {
+        btn.textContent = songMuted ? "🔇 Muted (No Song)" : "🎵 No Song Set";
+        return;
+      }
+      if (songMuted || audioEl.paused) {
+        btn.textContent = "🔇 Song Stopped / Tap to Play";
+      } else {
+        btn.textContent = "🔊 Song Playing / Tap to Stop";
+      }
+    }
+
+    async function tryPlayAudio() {
+      const audioEl = document.getElementById("month-audio");
+      if (!audioEl.src || songMuted) {
+        updateAudioButton();
+        return;
+      }
+      try {
+        await audioEl.play();
+        updateAudioButton();
+      } catch (_) {
+        updateAudioButton();
+        const resumeOnce = async () => {
+          if (!songMuted && audioEl.src) {
+            try { await audioEl.play(); } catch (_) {}
+          }
+          updateAudioButton();
+          document.removeEventListener("pointerdown", resumeOnce);
+        };
+        document.addEventListener("pointerdown", resumeOnce, { once: true });
+      }
+    }
+
+    async function selectMonth(idx) {
+      currentMonth = (idx + 12) % 12;
+      renderCalendar();
+      await loadMonthMedia();
+    }
+
+    document.getElementById("photo-input").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (photoLocks[currentMonth]) {
+        alert("This month's photo is locked. Unlock it first to replace the photo.");
+        e.target.value = "";
+        return;
+      }
+      await saveBinaryMedia(`photo_2027_${currentMonth}`, file);
+      await loadMonthMedia();
+      e.target.value = "";
+    });
+
+    document.getElementById("lock-photo-btn").addEventListener("click", () => {
+      photoLocks[currentMonth] = !photoLocks[currentMonth];
+      localStorage.setItem(STORAGE_KEYS.locks, JSON.stringify(photoLocks));
+      loadMonthMedia();
+    });
+
+    document.getElementById("song-input").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      await saveBinaryMedia(`song_2027_${currentMonth}`, file);
+      songMuted = false;
+      localStorage.setItem(STORAGE_KEYS.muted, "false");
+      await loadMonthMedia();
+      e.target.value = "";
+    });
+
+    document.getElementById("clear-song-btn").addEventListener("click", async () => {
+      const audioEl = document.getElementById("month-audio");
+      audioEl.pause();
+      await deleteBinaryMedia(`song_2027_${currentMonth}`);
+      await loadMonthMedia();
+    });
+
+    document.getElementById("toggle-audio-btn").addEventListener("click", async () => {
+      const audioEl = document.getElementById("month-audio");
+      if (!audioEl.src) {
+        songMuted = !songMuted;
+        localStorage.setItem(STORAGE_KEYS.muted, String(songMuted));
+        updateAudioButton();
+        return;
+      }
+      if (!audioEl.paused && !songMuted) {
+        audioEl.pause();
+        songMuted = true;
+        localStorage.setItem(STORAGE_KEYS.muted, "true");
+        updateAudioButton();
+      } else {
+        songMuted = false;
+        localStorage.setItem(STORAGE_KEYS.muted, "false");
+        audioEl.muted = false;
+        try {
+          await audioEl.play();
+        } catch (_) {}
+        updateAudioButton();
+      }
+    });
+
+    document.getElementById("export-data-btn").addEventListener("click", () => {
+      const payload = {
+        year: 2027,
+        photoLocks,
+        customDays,
+        songMuted
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "calendar-2027-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("import-data-input").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (data.photoLocks && typeof data.photoLocks === "object") {
+          Object.assign(photoLocks, data.photoLocks);
+          localStorage.setItem(STORAGE_KEYS.locks, JSON.stringify(photoLocks));
+        }
+        if (data.customDays && typeof data.customDays === "object") {
+          Object.assign(customDays, data.customDays);
+          localStorage.setItem(STORAGE_KEYS.customDays, JSON.stringify(customDays));
+        }
+        if (typeof data.songMuted === "boolean") {
+          songMuted = data.songMuted;
+          localStorage.setItem(STORAGE_KEYS.muted, String(songMuted));
+        }
+        renderCalendar();
+        await loadMonthMedia();
+      } catch (_) {
+        alert("Invalid backup JSON file.");
+      }
+      e.target.value = "";
+    });
+
+    function openSpecialModal(dateKey) {
+      editingDateKey = dateKey;
+      const existing = customDays[dateKey] || { title: "", note: "" };
+      document.getElementById("modal-date-title").textContent = `Special Day — ${dateKey}`;
+      document.getElementById("special-title-input").value = existing.title || "";
+      document.getElementById("special-note-input").value = existing.note || "";
+      document.getElementById("special-modal").classList.add("open");
+    }
+
+    function closeSpecialModal() {
+      editingDateKey = null;
+      document.getElementById("special-modal").classList.remove("open");
+    }
+
+    document.getElementById("cancel-special-btn").addEventListener("click", closeSpecialModal);
+
+    document.getElementById("save-special-btn").addEventListener("click", () => {
+      if (!editingDateKey) return;
+      const title = document.getElementById("special-title-input").value.trim();
+      const note = document.getElementById("special-note-input").value.trim();
+      if (!title && !note) {
+        delete customDays[editingDateKey];
+      } else {
+        customDays[editingDateKey] = { title: title || "Special Day", note };
+      }
+      localStorage.setItem(STORAGE_KEYS.customDays, JSON.stringify(customDays));
+      closeSpecialModal();
+      renderCalendar();
+    });
+
+    document.getElementById("delete-special-btn").addEventListener("click", () => {
+      if (!editingDateKey) return;
+      delete customDays[editingDateKey];
+      localStorage.setItem(STORAGE_KEYS.customDays, JSON.stringify(customDays));
+      closeSpecialModal();
+      renderCalendar();
+    });
+
+    document.getElementById("prev-month-btn").addEventListener("click", () => selectMonth(currentMonth - 1));
+    document.getElementById("next-month-btn").addEventListener("click", () => selectMonth(currentMonth + 1));
+
+    // Register inline Service Worker over HTTPS for offline caching & PWA install support
+    if ("serviceWorker" in navigator && window.isSecureContext) {
+      const swCode = `
+        const CACHE_NAME = "cal2027-v1";
+        self.addEventListener("install", (event) => {
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.addAll(["./"]))
+          );
+          self.skipWaiting();
+        });
+        self.addEventListener("activate", (event) => {
+          event.waitUntil(self.clients.claim());
+        });
+        self.addEventListener("fetch", (event) => {
+          if (event.request.method !== "GET") return;
+          event.respondWith(
+            caches.match(event.request).then((cached) => cached || fetch(event.request))
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: "application/javascript" });
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const installBtn = document.getElementById("install-pwa-btn");
+      installBtn.style.display = "inline-flex";
+      installBtn.addEventListener("click", async () => {
+        installBtn.style.display = "none";
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+      }, { once: true });
+    });
+
+    renderCalendar();
+    loadAppIcon();
+    loadMonthMedia();
+  </script>
+</body>
+</html>

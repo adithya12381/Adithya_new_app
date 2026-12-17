@@ -1,0 +1,6 @@
+{
+  "name": "2027 Romantic Calendar",
+  "description": "An offline-ready 2027 romantic birthday calendar and personal memory vault with monthly photos, songs, Sri Lankan holidays, and special date notes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
